@@ -161,6 +161,27 @@ class TestRelatedItemsOptions(unittest.TestCase):
 
         self.assertEqual(sorted(options["favorites"][0].keys()), ["path", "title"])
 
+    def test__non_content_relateditems_options(self):
+        """Test related items options on a context which is not content,
+        e.g. a portlet assignment: start path is the content it belongs to.
+        """
+        from OFS.SimpleItem import SimpleItem
+
+        portal = self.layer["portal"]
+        portal.invokeFactory("Folder", "sub")
+        portal.sub.mapping = SimpleItem()
+        portal.sub.mapping.id = "mapping"
+        portal.sub.mapping.assignment = SimpleItem()
+        portal.sub.mapping.assignment.id = "assignment"
+        assignment = portal.sub.mapping.assignment
+
+        options = get_relateditems_options(
+            assignment, None, "#!@", "test_vocab", "@@vocab", "testfield"
+        )
+
+        self.assertEqual(options["basePath"], "/plone/sub")
+        self.assertEqual(options["contextPath"], "/plone/sub")
+
     def test__subdocument_relateditems_options(self):
         """Test related items options on subdoc:
         Vocab called on root, start path is root as document is not folderish,

@@ -1,4 +1,6 @@
 from Acquisition import aq_base
+from Acquisition import aq_chain
+from Acquisition import aq_inner
 from copy import deepcopy
 from plone.base.navigationroot import get_navigation_root_object
 from Products.CMFCore.interfaces import IContentish
@@ -48,6 +50,21 @@ def _valid_context(context):
         context = parent
 
     return None
+
+
+def get_content_context(context):
+    """Return the closest content item or site in the acquisition chain.
+
+    A widget can be rendered on a context which is not content, for example
+    on a portlet assignment.  Paths calculated from such a context do not
+    point to a place where content can be browsed or uploaded.
+
+    The context is returned unchanged if there is no content in its chain.
+    """
+    for obj in aq_chain(aq_inner(context)):
+        if IContentish.providedBy(obj) or ISiteRoot.providedBy(obj):
+            return obj
+    return context
 
 
 def call_callables(value, *args, **kwargs):

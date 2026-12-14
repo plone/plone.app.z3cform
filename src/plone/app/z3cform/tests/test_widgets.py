@@ -1979,6 +1979,48 @@ class ContentBrowserWidgetTests(unittest.TestCase):
             },
         )
 
+    def test_non_content_context(self):
+        """A widget on a context which is not content, e.g. a portlet
+        assignment, browses and uploads in the content it belongs to.
+        See https://github.com/plone/Products.CMFPlone/issues/2283
+        """
+        from OFS.SimpleItem import SimpleItem
+        from plone.app.z3cform.widgets.contentbrowser import get_contentbrowser_options
+
+        def assignment(content):
+            content.mapping = SimpleItem()
+            content.mapping.id = "mapping"
+            content.mapping.assignment = SimpleItem()
+            content.mapping.assignment.id = "assignment"
+            return content.mapping.assignment
+
+        def options(context):
+            return get_contentbrowser_options(
+                context, None, ";", "plone.app.vocabularies.Catalog", "@@getVocabulary"
+            )
+
+        self.portal.invokeFactory("Folder", "folder")
+        folder = self.portal.folder
+        folder.invokeFactory("Document", "doc")
+
+        result = options(assignment(self.portal))
+        self.assertEqual(result["basePath"], "/plone")
+        self.assertEqual(result["contextPath"], "/plone")
+        self.assertNotIn("favorites", result)
+
+        result = options(assignment(folder))
+        self.assertEqual(result["basePath"], "/plone/folder")
+        self.assertEqual(result["contextPath"], "/plone/folder")
+        self.assertEqual(
+            [favorite["path"] for favorite in result["favorites"]],
+            ["/plone/folder", "/plone"],
+        )
+
+        # The document is not a folder: browse in its container.
+        result = options(assignment(folder.doc))
+        self.assertEqual(result["basePath"], "/plone/folder")
+        self.assertEqual(result["contextPath"], "/plone/folder/doc")
+
     def test_multiple_selection(self):
         """The pattern_options key maximumSelectionSize shouldn't be
         set when the field allows multiple selections"""

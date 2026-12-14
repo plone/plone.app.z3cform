@@ -4,6 +4,7 @@ from OFS.interfaces import ISimpleItem
 from plone.app.contentlisting.interfaces import IContentListing
 from plone.app.z3cform.interfaces import IRelatedItemsWidget
 from plone.app.z3cform.utils import dict_merge
+from plone.app.z3cform.utils import get_content_context
 from plone.app.z3cform.utils import get_context_url
 from plone.app.z3cform.utils import get_widget_form
 from plone.app.z3cform.widgets.base import HTMLInputWidget
@@ -65,7 +66,10 @@ def get_relateditems_options(
 
     nav_root = get_navigation_root_object(context, site)
 
-    if not ISimpleItem.providedBy(context):
+    if ISimpleItem.providedBy(context):
+        # The context may not be content, e.g. a portlet assignment.
+        context = get_content_context(context)
+    else:
         context = nav_root
 
     # basePath - start to search/browse in here.

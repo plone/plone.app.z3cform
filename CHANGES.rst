@@ -8,6 +8,25 @@ Changelog
 
 .. towncrier release notes start
 
+5.0.3 (2026-12-15)
+------------------
+
+Bug fixes:
+
+
+- Fix the start path of the content browser and related items widgets on a context which is not content, for example a portlet assignment.
+  The widgets now browse and upload in the content the context belongs to.
+  This fixes the image upload in the rich text field of a static text portlet, see `Products.CMFPlone issue 2283 <https://github.com/plone/Products.CMFPlone/issues/2283>`_.
+  @petschki (#2283)
+
+
+Internal:
+
+
+- Update configuration files.
+  [plone devs]
+
+
 5.0.2 (2026-09-10)
 ------------------
 
